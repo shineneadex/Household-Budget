@@ -12,9 +12,9 @@ button{border:0;padding:10px 14px;cursor:pointer;font-weight:700;border-radius:2
 .update{background:#08a34a;color:#000}.print{background:#eee}.danger{background:#eee}
 select,input{font:inherit;padding:7px;border:1px solid #bbb}
 table{border-collapse:collapse;width:min(100%,720px);font-size:20px}
-th,td{border:1px solid #222;padding:8px 6px}th{text-align:left}th:last-child,td.amount{text-align:left}
+th,td{border:1px solid #222;padding:8px 6px}th{text-align:left}th:last-child,td.amount{text-align:right}
 td input{border:0;width:100%;box-sizing:border-box;font-size:20px;background:transparent}
-td.amount input{text-align:left;appearance:textfield;-moz-appearance:textfield}td.amount input::-webkit-outer-spin-button,td.amount input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td.amount input{text-align:right;appearance:textfield;-moz-appearance:textfield}td.amount input::-webkit-outer-spin-button,td.amount input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .section td{font-weight:400}.total td,.balance td{font-weight:700}
 .spacer td{height:18px}
 .controls{margin:0 0 16px;display:flex;gap:8px;flex-wrap:wrap}
@@ -26,7 +26,7 @@ td.amount input{text-align:left;appearance:textfield;-moz-appearance:textfield}t
 <div class="actions"><button class="update" id="update">Update List</button><button class="print" id="print" title="Print and download">🖨</button><button class="danger" id="clear" title="Clear this month's entries">🗑</button></div></header>
 <div class="controls"><label>Month: <input id="month" type="month" value="2026-12"></label><button id="addIncome">＋ Add income row</button><button id="addExpense">＋ Add expense row</button><button id="save">Save month</button></div>
 <table><thead><tr><th>Description</th><th>Amount (£)</th></tr></thead><tbody id="rows"></tbody></table>
-<p class="small" id="updateTimestamp">App last updated: 21 December 2026, 11:52 GMT</p>
+<p class="small" id="updateTimestamp">App last updated: 21 December 2026, 11:55 GMT</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
