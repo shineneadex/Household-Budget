@@ -26,7 +26,7 @@ td.amount input{text-align:right}
 <div class="actions"><button class="update" id="update">Update List</button><button class="print" id="print" title="Print and download">🖨</button><button class="danger" id="clear" title="Clear this month's entries">🗑</button></div></header>
 <div class="controls"><label>Month: <input id="month" type="month" value="2026-12"></label><button id="addIncome">＋ Add income row</button><button id="addExpense">＋ Add expense row</button><button id="save">Save month</button></div>
 <table><thead><tr><th>Description</th><th>Amount (£)</th></tr></thead><tbody id="rows"></tbody></table>
-<p class="small">Your budget is saved in this browser. “Update List” applies the reusable list to the selected month. Print icon opens the print dialog and also downloads a CSV copy.</p>
+<p class="small" id="updateTimestamp">App last updated: 21 December 2026, 10:00 GMT</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
