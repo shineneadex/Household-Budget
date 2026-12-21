@@ -7,7 +7,7 @@
 :root{font-family:Arial,sans-serif;color:#111}body{margin:0;padding:28px;background:#f7f7f7}
 main{max-width:1050px;margin:auto;background:white;padding:24px;border:1px solid #ddd}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-h1{font-size:25px;margin:0}.actions{display:flex;gap:10px;align-items:center}
+h1{font-size:25px;margin:0;min-width:180px}h1:focus{outline:2px dashed #08a34a;outline-offset:4px}.actions{display:flex;gap:10px;align-items:center}
 button{border:0;padding:10px 14px;cursor:pointer;font-weight:700;border-radius:2px}
 .update{background:#08a34a;color:#000}.print{background:#eee}.danger{background:#eee}
 select,input{font:inherit;padding:7px;border:1px solid #bbb}
@@ -22,7 +22,7 @@ td.amount input{text-align:right}
 @media print{body{background:white;padding:0}main{border:0;padding:0}header .actions,.controls,.small,.month-picker{display:none}table{width:100%}}
 </style></head>
 <body><main>
-<header><h1>Household Budget for <span id="monthTitle">December 2026</span></h1>
+<header><h1 id="budgetHeading" contenteditable="true" role="textbox" aria-label="Edit household budget heading" title="Click here to edit this heading">Household Budget for December 2026</h1>
 <div class="actions"><button class="update" id="update">Update List</button><button class="print" id="print" title="Print and download">🖨</button><button class="danger" id="clear" title="Clear this month's entries">🗑</button></div></header>
 <div class="controls"><label>Month: <input id="month" type="month" value="2026-12"></label><button id="addIncome">＋ Add income row</button><button id="addExpense">＋ Add expense row</button><button id="save">Save month</button></div>
 <table><thead><tr><th>Description</th><th>Amount (£)</th></tr></thead><tbody id="rows"></tbody></table>
@@ -35,7 +35,7 @@ let active=structuredClone(template), months={};
 function money(n){return Number(n||0).toLocaleString("en-GB",{minimumFractionDigits:0,maximumFractionDigits:2})}
 function titleMonth(){let v=$("month").value;if(!v)return "selected month";let d=new Date(v+"-01T12:00:00");return d.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}
 function render(){
- $("monthTitle").textContent=titleMonth();let body=$("rows");body.innerHTML="";
+ let heading=$("budgetHeading"),savedHeading=localStorage.getItem("householdBudgetHeading:"+$("month").value);heading.textContent=savedHeading||("Household Budget for "+titleMonth());let body=$("rows");body.innerHTML="";
  const addSection=(label,kind)=>{let tr=document.createElement("tr");tr.className="section";tr.innerHTML=`<td>${label}</td><td></td>`;body.append(tr);
  active[kind].forEach((item,i)=>{let row=document.createElement("tr");row.innerHTML=`<td><input aria-label="${label} description" value="${esc(item.name)}"></td><td class="amount"><input aria-label="${label} amount" type="number" step="0.01" value="${item.amount}" /></td>`;
  let ins=row.querySelectorAll("input");ins[0].addEventListener("input",e=>item.name=e.target.value);ins[1].addEventListener("input",e=>item.amount=Number(e.target.value));body.append(row);
@@ -58,5 +58,6 @@ $("print").onclick=()=>{save();downloadCSV();window.print();};
 function downloadCSV(){let lines=[["Description","Amount (£)"],["Inflow",""],...active.income.map(x=>[x.name,x.amount]),["Total income",active.income.reduce((s,x)=>s+Number(x.amount||0),0)],["",""],["Outflow",""],...active.expense.map(x=>[x.name,-Number(x.amount||0)]),["Total outflow",-active.expense.reduce((s,x)=>s+Number(x.amount||0),0)],["",""],["Balance",active.income.reduce((s,x)=>s+Number(x.amount||0),0)-active.expense.reduce((s,x)=>s+Number(x.amount||0),0)]];
 let csv=lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Household-Budget-"+$("month").value+".csv";a.click();URL.revokeObjectURL(url);}
 try{months=JSON.parse(localStorage.getItem("householdBudgetMonths")||"{}");template=JSON.parse(localStorage.getItem("householdBudgetTemplate")||JSON.stringify(template));active=structuredClone(months[$("month").value]||template)}catch(e){}
+$("budgetHeading").addEventListener("input",()=>localStorage.setItem("householdBudgetHeading:"+$("month").value,$("budgetHeading").textContent));
 render();
 </script></body></html>
