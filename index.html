@@ -24,7 +24,7 @@ td.amount input{text-align:right;appearance:textfield;-moz-appearance:textfield}
 <body><main>
 <header><h1 id="budgetHeading" contenteditable="true" role="textbox" aria-label="Edit household budget heading" title="Click here to edit this heading">Household Budget for December 2026</h1>
 <div class="actions"><button class="update" id="update">Update List</button><button class="print" id="print" title="Print and download">🖨</button><button class="danger" id="clear" title="Clear this month's entries">🗑</button></div></header>
-<div class="controls"><label>Month: <input id="month" type="month" value="2026-12"></label><button id="addIncome">＋ Add income row</button><button id="addExpense">＋ Add expense row</button><button id="save">Save month</button></div>
+<div class="controls"><label>Month: <input id="month" type="month" value="2026-12"></label><button id="addIncome">＋ Add income row</button><button id="addExpense">＋ Add expense row</button></div>
 <table><thead><tr><th>Description</th><th>Amount (£)</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="small" id="updateTimestamp">App last updated: 21 December 2026, 11:55 GMT</p>
 </main>
@@ -49,9 +49,9 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function save(){months[$("month").value]=structuredClone(active);localStorage.setItem("householdBudgetMonths",JSON.stringify(months));localStorage.setItem("householdBudgetTemplate",JSON.stringify(template));}
-function updateList(){template=structuredClone(active);save();alert("Reusable list updated. The selected month has been saved.");}
+function updateList(){template=structuredClone(active);save();render();}
 function add(kind){active[kind].push({name:kind==="income"?"New income":"New expense",amount:0});render();}
-$("addIncome").onclick=()=>add("income");$("addExpense").onclick=()=>add("expense");$("save").onclick=()=>{save();alert("Month saved.");};$("update").onclick=updateList;
+$("addIncome").onclick=()=>add("income");$("addExpense").onclick=()=>add("expense");$("update").onclick=updateList;
 $("month").onchange=()=>{let k=$("month").value;active=structuredClone(months[k]||template);render();};
 $("clear").onclick=()=>{if(confirm("Clear all rows for this month?")){active=structuredClone(template);render();save();}};
 $("print").onclick=()=>{save();downloadCSV();window.print();};
