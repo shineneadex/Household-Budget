@@ -38,14 +38,24 @@ function render(){
  let heading=$("budgetHeading"),savedHeading=localStorage.getItem("householdBudgetHeading:"+$("month").value);heading.textContent=savedHeading||("Household Budget for "+titleMonth());let body=$("rows");body.innerHTML="";
  const addSection=(label,kind)=>{let tr=document.createElement("tr");tr.className="section";tr.innerHTML=`<td>${label}</td><td></td>`;body.append(tr);
  active[kind].forEach((item,i)=>{let row=document.createElement("tr");row.innerHTML=`<td><input aria-label="${label} description" value="${esc(item.name)}"></td><td class="amount"><input aria-label="${label} amount" type="number" step="0.01" value="${item.amount}" /></td>`;
- let ins=row.querySelectorAll("input");ins[0].addEventListener("input",e=>item.name=e.target.value);ins[1].addEventListener("input",e=>item.amount=Number(e.target.value));body.append(row);
+ let ins=row.querySelectorAll("input");ins[0].addEventListener("input",e=>item.name=e.target.value);ins[1].addEventListener("input",e=>{item.amount=Number(e.target.value);refreshTotals();});body.append(row);
  });
- let tr2=document.createElement("tr");tr2.className="total";tr2.innerHTML=`<td>Total</td><td class="amount">${money(active[kind].reduce((s,x)=>s+Number(x.amount||0),0)*(kind==="expense"?-1:1))}</td>`;body.append(tr2);
+ let tr2=document.createElement("tr");tr2.className="total "+(kind==="income"?"income-total":"outflow-total");tr2.innerHTML=`<td>Total</td><td class="amount">${money(active[kind].reduce((s,x)=>s+Number(x.amount||0),0))}</td>`;body.append(tr2);
  let spacer=document.createElement("tr");spacer.className="spacer";spacer.innerHTML="<td></td><td></td>";body.append(spacer);
  };
  addSection("Inflow","income");addSection("Outflow","expense");
  let balance=active.income.reduce((s,x)=>s+Number(x.amount||0),0)-active.expense.reduce((s,x)=>s+Number(x.amount||0),0);
- let row=document.createElement("tr");row.className="balance";row.innerHTML=`<td>Balance</td><td class="amount">${money(balance)}</td>`;body.append(row);
+ let row=document.createElement("tr");row.className="balance";row.innerHTML=`<td>Balance</td><td class="amount balance-value">${money(balance)}</td>`;body.append(row);refreshTotals();
+}
+function refreshTotals(){
+ const income=active.income.reduce((s,x)=>s+Number(x.amount||0),0);
+ const outflow=active.expense.reduce((s,x)=>s+Number(x.amount||0),0);
+ const incomeCell=$("rows").querySelector(".income-total .amount");
+ const outflowCell=$("rows").querySelector(".outflow-total .amount");
+ const balanceCell=$("rows").querySelector(".balance-value");
+ if(incomeCell)incomeCell.textContent=money(income);
+ if(outflowCell)outflowCell.textContent=money(outflow);
+ if(balanceCell)balanceCell.textContent=money(income-outflow);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function save(){months[$("month").value]=structuredClone(active);localStorage.setItem("householdBudgetMonths",JSON.stringify(months));localStorage.setItem("householdBudgetTemplate",JSON.stringify(template));}
@@ -55,7 +65,7 @@ $("addIncome").onclick=()=>add("income");$("addExpense").onclick=()=>add("expens
 $("month").onchange=()=>{let k=$("month").value;active=structuredClone(months[k]||template);render();};
 $("clear").onclick=()=>{if(confirm("Clear all rows for this month?")){active=structuredClone(template);render();save();}};
 $("print").onclick=()=>{save();downloadCSV();window.print();};
-function downloadCSV(){let lines=[["Description","Amount (£)"],["Inflow",""],...active.income.map(x=>[x.name,x.amount]),["Total income",active.income.reduce((s,x)=>s+Number(x.amount||0),0)],["",""],["Outflow",""],...active.expense.map(x=>[x.name,-Number(x.amount||0)]),["Total outflow",-active.expense.reduce((s,x)=>s+Number(x.amount||0),0)],["",""],["Balance",active.income.reduce((s,x)=>s+Number(x.amount||0),0)-active.expense.reduce((s,x)=>s+Number(x.amount||0),0)]];
+function downloadCSV(){let lines=[["Description","Amount (£)"],["Inflow",""],...active.income.map(x=>[x.name,x.amount]),["Total income",active.income.reduce((s,x)=>s+Number(x.amount||0),0)],["",""],["Outflow",""],...active.expense.map(x=>[x.name,Number(x.amount||0)]),["Total outflow",active.expense.reduce((s,x)=>s+Number(x.amount||0),0)],["",""],["Balance",active.income.reduce((s,x)=>s+Number(x.amount||0),0)-active.expense.reduce((s,x)=>s+Number(x.amount||0),0)]];
 let csv=lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Household-Budget-"+$("month").value+".csv";a.click();URL.revokeObjectURL(url);}
 try{months=JSON.parse(localStorage.getItem("householdBudgetMonths")||"{}");template=JSON.parse(localStorage.getItem("householdBudgetTemplate")||JSON.stringify(template));active=structuredClone(months[$("month").value]||template)}catch(e){}
 $("budgetHeading").addEventListener("input",()=>localStorage.setItem("householdBudgetHeading:"+$("month").value,$("budgetHeading").textContent));
